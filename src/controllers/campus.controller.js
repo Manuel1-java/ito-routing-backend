@@ -28,8 +28,8 @@ export const sincronizarCampus = async (req, res) => {
 
     const [edificiosRes, lugaresRes, rutasRes] = await Promise.all([
       pool.query('SELECT id, codigo, nombre, altura, base, piso, geometria FROM edificios ORDER BY nombre ASC'),
-      pool.query('SELECT id, nombre, descripcion, tipo, edificio_id, longitud, latitud, palabras_clave FROM lugares ORDER BY nombre ASC'),
-      pool.query('SELECT id, tipo, piso, edificio_id, habilitado, geometria FROM tramos_ruta ORDER BY id ASC')
+      pool.query('SELECT id, nombre, descripcion, tipo, edificio_id, piso, longitud, latitud, palabras_clave FROM lugares ORDER BY nombre ASC'),
+      pool.query('SELECT id, tipo, piso, piso_fin, edificio_id, habilitado, geometria FROM tramos_ruta ORDER BY id ASC')
     ]);
 
     const edificiosGeoJSON = {
@@ -57,6 +57,7 @@ export const sincronizarCampus = async (req, res) => {
           id: r.id,
           Tipo: r.tipo,
           Piso: r.piso,
+          Piso_fin: r.piso_fin || r.piso,
           edificio_id: r.edificio_id,
           habilitado: r.habilitado
         },
@@ -70,6 +71,7 @@ export const sincronizarCampus = async (req, res) => {
       descripcion: l.descripcion,
       tipo: l.tipo,
       edificio_id: l.edificio_id,
+      piso: l.piso || 'PB',
       coordenadas: [Number(l.longitud), Number(l.latitud)],
       palabras_clave: l.palabras_clave || []
     }));
@@ -155,7 +157,16 @@ export const eliminarEdificio = async (req, res) => {
 };
 
 export const crearLugar = async (req, res) => {
-  const { id, nombre, descripcion = '', tipo, edificio_id = null, coordenadas, palabras_clave = [] } = req.body;
+  const {
+    id,
+    nombre,
+    descripcion = '',
+    tipo,
+    edificio_id = null,
+    piso = 'PB',
+    coordenadas,
+    palabras_clave = []
+  } = req.body;
 
   if (!id || !nombre || !tipo || !Array.isArray(coordenadas) || coordenadas.length < 2) {
     return res.status(400).json({
@@ -168,8 +179,8 @@ export const crearLugar = async (req, res) => {
     await client.query('BEGIN');
 
     const nuevo = await client.query(
-      `INSERT INTO lugares (id, nombre, descripcion, tipo, edificio_id, longitud, latitud, palabras_clave)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      `INSERT INTO lugares (id, nombre, descripcion, tipo, edificio_id, piso, longitud, latitud, palabras_clave)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
        RETURNING *`,
       [
         String(id),
@@ -177,6 +188,7 @@ export const crearLugar = async (req, res) => {
         descripcion.trim(),
         tipo.trim(),
         edificio_id,
+        String(piso).toUpperCase(),
         Number(coordenadas[0]),
         Number(coordenadas[1]),
         palabras_clave
