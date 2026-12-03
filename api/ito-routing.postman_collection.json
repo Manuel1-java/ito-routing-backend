@@ -1,0 +1,210 @@
+{
+  "info": {
+    "name": "ITO Routing API",
+    "description": "Colección de endpoints y pruebas automatizadas para el sistema de navegación peatonal del Instituto Tecnológico de Oaxaca.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health Check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Servidor activo (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/health",
+          "host": ["{{base_url}}"],
+          "path": ["api", "health"]
+        }
+      }
+    },
+    {
+      "name": "2. Auth - Registro de Usuario",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Registro procesado (201 o 200)', function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Usuario Prueba\",\n  \"correo\": \"prueba@itoaxaca.edu.mx\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/registro",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "registro"]
+        }
+      }
+    },
+    {
+      "name": "3. Auth - Iniciar Sesión (Login)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Inicio de sesión exitoso (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const data = pm.response.json();",
+              "pm.test('Devuelve token JWT', function () {",
+              "    pm.expect(data).to.have.property('token');",
+              "});",
+              "if (data.token) {",
+              "    pm.environment.set('token', data.token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"prueba@itoaxaca.edu.mx\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/login",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "4. Auth - Obtener Perfil (Con Token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Perfil autenticado (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/auth/perfil",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "perfil"]
+        }
+      }
+    },
+    {
+      "name": "5. Campus - Sincronizar Topología (Nodos, Aristas, Edificios)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Topología obtenida (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Respuesta en formato JSON', function () {",
+              "    pm.response.to.be.json;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/campus/sync",
+          "host": ["{{base_url}}"],
+          "path": ["api", "campus", "sync"]
+        }
+      }
+    },
+    {
+      "name": "6. Campus - Listar Reportes (Moderador / Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Consulta de reportes autorizada (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/campus/reportes",
+          "host": ["{{base_url}}"],
+          "path": ["api", "campus", "reportes"]
+        }
+      }
+    },
+    {
+      "name": "7. Eventos - Listar Eventos Públicos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Eventos obtenidos (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/eventos",
+          "host": ["{{base_url}}"],
+          "path": ["api", "eventos"]
+        }
+      }
+    }
+  ]
+}
